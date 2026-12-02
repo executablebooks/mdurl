@@ -20,11 +20,11 @@ encode_cache: dict[str, list[str]] = {}
 # Create a lookup array where anything but characters in `chars` string
 # and alphanumeric chars is percent-encoded.
 def get_encode_cache(exclude: str) -> Sequence[str]:
-    if exclude in encode_cache:
-        return encode_cache[exclude]
+    cached = encode_cache.get(exclude)
+    if cached is not None:
+        return cached
 
     cache: list[str] = []
-    encode_cache[exclude] = cache
 
     for i in range(128):
         ch = chr(i)
@@ -38,6 +38,7 @@ def get_encode_cache(exclude: str) -> Sequence[str]:
     for i in range(len(exclude)):
         cache[ord(exclude[i])] = exclude[i]
 
+    encode_cache[exclude] = cache
     return cache
 
 
