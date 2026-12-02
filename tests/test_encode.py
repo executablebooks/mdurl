@@ -1,6 +1,10 @@
+import sys
+import threading
+
 import pytest
 
 from mdurl import encode
+from mdurl._encode import encode_cache
 
 
 @pytest.mark.parametrize(
@@ -48,3 +52,33 @@ def test_encode_surrogates():
     # valid one
     # (the codepoint is "D800 DD00" in UTF-16BE)
     assert encode("𐄀") == "%F0%90%84%80"
+
+
+def test_encode_thread_safety():
+    url = "https://example.com/a b/\u00e9?q=1#x"
+    expected = "https://example.com/a%20b/%C3%A9?q=1#x"
+    errors: list[Exception] = []
+
+    def worker(barrier: threading.Barrier) -> None:
+        barrier.wait()
+        try:
+            assert encode(url) == expected
+        except Exception as exc:
+            errors.append(exc)
+
+    orig_interval = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)
+    try:
+        for _ in range(30):
+            encode_cache.clear()
+            barrier = threading.Barrier(8)
+            threads = [
+                threading.Thread(target=worker, args=(barrier,)) for _ in range(8)
+            ]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+            assert not errors
+    finally:
+        sys.setswitchinterval(orig_interval)

@@ -15,11 +15,11 @@ decode_cache: dict[str, list[str]] = {}
 
 
 def get_decode_cache(exclude: str) -> Sequence[str]:
-    if exclude in decode_cache:
-        return decode_cache[exclude]
+    cached = decode_cache.get(exclude)
+    if cached is not None:
+        return cached
 
     cache: list[str] = []
-    decode_cache[exclude] = cache
 
     for i in range(128):
         ch = chr(i)
@@ -29,6 +29,7 @@ def get_decode_cache(exclude: str) -> Sequence[str]:
         ch_code = ord(exclude[i])
         cache[ch_code] = "%" + ("0" + hex(ch_code)[2:].upper())[-2:]
 
+    decode_cache[exclude] = cache
     return cache
 
 
