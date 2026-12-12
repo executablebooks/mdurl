@@ -19,7 +19,6 @@ def get_decode_cache(exclude: str) -> Sequence[str]:
         return decode_cache[exclude]
 
     cache: list[str] = []
-    decode_cache[exclude] = cache
 
     for i in range(128):
         ch = chr(i)
@@ -27,8 +26,13 @@ def get_decode_cache(exclude: str) -> Sequence[str]:
 
     for i in range(len(exclude)):
         ch_code = ord(exclude[i])
-        cache[ch_code] = "%" + ("0" + hex(ch_code)[2:].upper())[-2:]
+        # only ASCII is ever looked up in the table, so a non-ASCII
+        # exclusion has no effect (the JS implementation grows the array
+        # instead, and never reads the added slots)
+        if ch_code < 128:
+            cache[ch_code] = "%" + ("0" + hex(ch_code)[2:].upper())[-2:]
 
+    decode_cache[exclude] = cache
     return cache
 
 

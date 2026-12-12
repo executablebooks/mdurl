@@ -14,3 +14,10 @@ def test_decode_invalid_utf8():
         decode("https://host.invalid/%F1%81%d1%45")
         == "https://host.invalid/\ufffd\ufffd\ufffdE"
     )
+
+
+def test_decode_non_ascii_exclude():
+    # A non-ASCII exclusion has no effect, as in the JS implementation, and
+    # must not leave a half built lookup table behind for the next call.
+    for _ in range(2):
+        assert decode("%2F%3F%23", "\u00ff/") == "%2F?#"
