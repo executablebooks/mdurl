@@ -48,3 +48,10 @@ def test_encode_surrogates():
     # valid one
     # (the codepoint is "D800 DD00" in UTF-16BE)
     assert encode("𐄀") == "%F0%90%84%80"
+
+
+def test_encode_non_ascii_exclude():
+    # A non-ASCII exclusion has no effect, as in the JS implementation, and
+    # must not leave a half built lookup table behind for the next call.
+    for _ in range(2):
+        assert encode("a/b?c", exclude="\u00ff/") == "a/b%3Fc"

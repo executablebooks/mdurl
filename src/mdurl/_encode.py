@@ -24,7 +24,6 @@ def get_encode_cache(exclude: str) -> Sequence[str]:
         return encode_cache[exclude]
 
     cache: list[str] = []
-    encode_cache[exclude] = cache
 
     for i in range(128):
         ch = chr(i)
@@ -36,8 +35,14 @@ def get_encode_cache(exclude: str) -> Sequence[str]:
             cache.append("%" + ("0" + hex(i)[2:].upper())[-2:])
 
     for i in range(len(exclude)):
-        cache[ord(exclude[i])] = exclude[i]
+        ch_code = ord(exclude[i])
+        # only ASCII is ever looked up in the table, so a non-ASCII
+        # exclusion has no effect (the JS implementation grows the array
+        # instead, and never reads the added slots)
+        if ch_code < 128:
+            cache[ch_code] = exclude[i]
 
+    encode_cache[exclude] = cache
     return cache
 
 
