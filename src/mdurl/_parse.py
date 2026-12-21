@@ -251,8 +251,14 @@ class MutableURL:
                             if bit:
                                 valid_parts.append(bit.group(1))
                                 not_host.insert(0, bit.group(2))
-                            if not_host:
-                                rest = ".".join(not_host) + rest
+                            not_host_str = ".".join(not_host)
+                            # A port parsed from the end of the host belongs
+                            # after the invalid part, so put it back in the
+                            # path in its original order.
+                            if self.port is not None:
+                                not_host_str += ":" + self.port
+                                self.port = None
+                            rest = not_host_str + rest
                             self.hostname = ".".join(valid_parts)
                             break
                     i += 1  # emulate statement3 in JS for loop

@@ -607,4 +607,17 @@ PARSED = {
         "hostname": "",
         "slashes": True,
     },
+    # a number after an invalid host part stays in the path, in order
+    # <https://github.com/executablebooks/mdurl/issues/31>
+    "urn:ietf:rfc:3986": {
+        "protocol": "urn:",
+        "hostname": "ietf",
+        "pathname": ":rfc:3986",
+    },
+    "http://a.b*c:8080/x": {
+        "protocol": "http:",
+        "hostname": "a.b",
+        "pathname": "*c:8080/x",
+        "slashes": True,
+    },
 }
