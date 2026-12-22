@@ -36,6 +36,13 @@ def test_encode_arguments():
     assert encode("!@%25", exclude="@", keep_escaped=False) == "%21@%2525"
 
 
+def test_encode_non_ascii_exclude():
+    assert encode("café", exclude="é") == "caf%C3%A9"
+    assert encode("café!", exclude="é!") == "caf%C3%A9!"
+    assert encode("\x7f\x80", exclude="\x7f\x80") == "\x7f%C2%80"
+    assert encode("a😀!", exclude="😀!") == "a%F0%9F%98%80!"
+
+
 def test_encode_surrogates():
     # bad surrogates (high)
     assert encode("\ud800foo") == "%EF%BF%BDfoo"

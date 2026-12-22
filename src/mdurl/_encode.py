@@ -35,8 +35,10 @@ def get_encode_cache(exclude: str) -> Sequence[str]:
         else:
             cache.append("%" + ("0" + hex(i)[2:].upper())[-2:])
 
-    for i in range(len(exclude)):
-        cache[ord(exclude[i])] = exclude[i]
+    for ch in exclude:
+        code = ord(ch)
+        if code < 128:
+            cache[code] = ch
 
     return cache
 
